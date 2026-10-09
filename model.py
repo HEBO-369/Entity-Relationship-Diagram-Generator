@@ -12,6 +12,7 @@ def get_json_from_prompt(user_input):
         model_name="gemini-flash-latest",
         generation_config={"response_mime_type": "application/json"}
     )
+    
     prompt = f"""
     You are an expert Database Designer and AI Parser. Your task is to parse a natural language description of a database system and convert it into a strictly formatted JSON object representing an Entity-Relationship (ER) diagram.
 
@@ -29,7 +30,7 @@ def get_json_from_prompt(user_input):
     - "isWeak" (boolean): true if it is a weak entity.
     - "attributes" (list of objects): Attributes belonging to this entity.
 
-    2. Inside "attributes", objects can have:
+    2. Inside entity "attributes", objects can have:
     - "name" (string): Attribute name.
     - "isPrimaryKey" (boolean): true if it uniquely identifies the entity.
     - "isPartialKey" (boolean): true if it is a partial key for a weak entity.
@@ -39,12 +40,13 @@ def get_json_from_prompt(user_input):
 
     3. "relationships" objects can have:
     - "name" (string): The relationship name (e.g., "Works_In").
-    - "entities" (list of strings): An array of EXACTLY the entity names involved (e.g., ["Employee", "Department"]). Must support binary (2) or ternary (3) relationships.
+    - "entities" (list of strings): An array of the entity names involved (e.g., ["Employee", "Department"]). Must support binary (2 entities) or ternary (3 entities) relationships.
     - "cardinalities" (list of strings): An array of cardinalities strictly matching the order of the entities array (e.g., ["M", "1"] or ["M", "N", "P"]).
+    - "attributes" (list of objects): Attributes belonging directly to the relationship itself (e.g., a "Vote" attribute on a voting relationship). Use the same attribute schema as entity attributes.
     - "isIdentifying" (boolean): true if it's an identifying relationship for a weak entity.
 
     EXAMPLE INPUT:
-    "A company has departments and employees. Each department has a unique DeptID, a Name, and multiple Locations. An employee has an SSN (which is unique), a Name (consisting of First, Middle, and Last), a BirthDate, and multiple Phone numbers. Employees work in exactly one department, but a department can have many employees."
+    "A company has departments, employees, and projects. Employees work in departments. Furthermore, there is a ternary relationship 'Assigned' involving Employee, Department, and Project with cardinalities M, N, and P. A voting relationship between CongressPerson and Bill has an attribute 'Vote'."
 
     EXAMPLE OUTPUT:
     {{
@@ -53,17 +55,35 @@ def get_json_from_prompt(user_input):
         "name": "Department",
         "attributes": [
             {{ "name": "DeptID", "isPrimaryKey": true }},
-            {{ "name": "Name" }},
-            {{ "name": "Location", "isMultiValued": true }}
+            {{ "name": "Name" }}
         ]
         }},
         {{
         "name": "Employee",
         "attributes": [
             {{ "name": "SSN", "isPrimaryKey": true }},
-            {{ "name": "Name", "composite": ["First", "Middle", "Last"] }},
-            {{ "name": "BirthDate" }},
-            {{ "name": "Phone", "isMultiValued": true }}
+            {{ "name": "Name" }}
+        ]
+        }},
+        {{
+        "name": "Project",
+        "attributes": [
+            {{ "name": "ProjectID", "isPrimaryKey": true }},
+            {{ "name": "Title" }}
+        ]
+        }},
+        {{
+        "name": "CongressPerson",
+        "attributes": [
+            {{ "name": "CP_ID", "isPrimaryKey": true }},
+            {{ "name": "Name" }}
+        ]
+        }},
+        {{
+        "name": "Bill",
+        "attributes": [
+            {{ "name": "BillID", "isPrimaryKey": true }},
+            {{ "name": "Title" }}
         ]
         }}
     ],
@@ -72,14 +92,26 @@ def get_json_from_prompt(user_input):
         "name": "Works_In",
         "entities": ["Employee", "Department"],
         "cardinalities": ["N", "1"]
+        }},
+        {{
+        "name": "Assigned",
+        "entities": ["Employee", "Department", "Project"],
+        "cardinalities": ["M", "N", "P"]
+        }},
+        {{
+        "name": "Votes_On",
+        "entities": ["CongressPerson", "Bill"],
+        "cardinalities": ["N", "M"],
+        "attributes": [
+            {{ "name": "Vote" }}
+        ]
         }}
     ]
     }}
 
     NOW, PROCESS THE FOLLOWING USER INPUT:
     {user_input}
-    """
-    
+    """    
     response = model.generate_content(prompt)
     try:
         json_data = json.loads(response.text)

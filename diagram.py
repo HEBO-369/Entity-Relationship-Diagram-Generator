@@ -59,6 +59,7 @@ class Relationship :
     def __init__(self , relationship ):
         self.relationship = relationship
         self.entities = []
+        self.attributes = []
         self.name = None 
         self.cardinalities = []
         self.isIdentifying = False
@@ -69,6 +70,7 @@ class Relationship :
         self.parse_entities()
         self.parse_cardinality()
         self.parse_identifying()
+        self.parse_attributes()
     def parse_identifying(self):
         self.isIdentifying = self.relationship.get("isIdentifying" , False)
     def parse_name(self):
@@ -81,6 +83,10 @@ class Relationship :
             self.entities.append(self.relationship.get("entity2"))
         if self.relationship.get("entity3"):
             self.entities.append(self.relationship.get("entity3"))
+    def parse_attributes(self):
+        attribute_list = self.relationship.get("attributes",[])
+        for att in attribute_list :
+            self.attributes.append(Attribute(att))
     def parse_cardinality(self):
         self.cardinalities = self.relationship.get("cardinalities",[])
         if self.relationship.get("cardinality"):

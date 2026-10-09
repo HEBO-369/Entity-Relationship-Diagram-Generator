@@ -49,4 +49,12 @@ def generate_er_diagram(data):
                 dot.edge(entity, key ,label = relationship.cardinalities[i] , arrowhead = 'none')
             else:
                 dot.edge(key,entity ,label = relationship.cardinalities[i] , arrowhead = 'none')
+        for attribute in relationship.attributes:
+            dot.node(f'{key}_{attribute.name}', attribute.name, **set_attribute_attributes(attribute))
+            if attribute.composite:
+                for sub_attribute in attribute.composite:
+                    dot.node(f'{key}_{attribute.name}_{sub_attribute}',sub_attribute,shape = 'ellipse')
+                    dot.edge(f'{key}_{attribute.name}' , f'{key}_{attribute.name}_{sub_attribute}' , arrowhead = 'none')
+            dot.edge(key, f'{key}_{attribute.name}', arrowhead = 'none')
+
     return dot
