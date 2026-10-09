@@ -3,6 +3,7 @@ from PIL import Image
 import plotly.express as px
 import io
 import streamlit as st
+from model import get_json_from_prompt
 
 from main import generate_er_diagram
 diagram = { "entities": [ { "name": "Employee", "attributes": [ { "name": "SSN", "isPrimaryKey": True }, { "name": "Name", "composite": ["FirstName", "LastName"] }, { "name": "Phone", "isMultiValued": True }, { "name": "Address", "composite": ["Street", "City", "State", "ZIP"] } ] }, { "name": "Department", "attributes": [ { "name": "DeptID", "isPrimaryKey": True }, { "name": "Name" }, { "name": "Location", "isMultiValued": True } ] } ], "relationships": [ { "entity1": "Employee", "entity2": "Department", "name": "Works_In", "cardinality": "N:1" } ] }
@@ -14,12 +15,11 @@ prompt_tab , json_tab = st.tabs(["Prompt Input", "JSON Input"])
 
 with prompt_tab :
     st.header("Describe your ER diagram")
-    prompt = st.text_area("Enter a Description for the ER diagram", height=100)
-    
+    user_input = st.text_area("Enter a Description for the ER diagram", height=100)
     if st.button("Generate ER Diagram" , key = "generate_from_prompt"):
         try:
-            data = json.loads(json_data)
-            st.session_state["er_diagram"] = generate_er_diagram(data)
+            json_data_user = get_json_from_prompt(user_input)
+            st.session_state["er_diagram"] = generate_er_diagram(json_data_user)
         except Exception as e:
             st.error(f"Error generating ER diagram: {e}")
     

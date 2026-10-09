@@ -21,10 +21,6 @@ def set_relationship_attributes(relationship):
     if relationship.isIdentifying:
         relationship_attributes['peripheries'] = '2'
     return relationship_attributes
-
-def get_relationship_labels(relationship):
-    cardinality = relationship.cardinality.split(":")
-    return cardinality[0] , cardinality[1]
     
 
 def generate_er_diagram(data):
@@ -44,8 +40,13 @@ def generate_er_diagram(data):
             dot.edge(entity.name, f'{entity.name}_{attribute.name}', arrowhead = 'none')
             
     for relationship in diagram.relationships:
-        cardinality1 , cardinality2 = get_relationship_labels(relationship) 
-        dot.node(f'{relationship.name}_{relationship.entity1}_{relationship.entity2}', relationship.name,**set_relationship_attributes(relationship))
-        dot.edge(relationship.entity1, f'{relationship.name}_{relationship.entity1}_{relationship.entity2}',label = cardinality1 , arrowhead = 'none')
-        dot.edge(f'{relationship.name}_{relationship.entity1}_{relationship.entity2}', relationship.entity2 , label = cardinality2 , arrowhead = 'none')
+        key = f"{relationship.name}"
+        for entity in relationship.entities:
+            key += f"_{entity}"
+        dot.node(key, relationship.name,**set_relationship_attributes(relationship))
+        for i , entity  in enumerate(relationship.entities):
+            if(i%2):
+                dot.edge(entity, key ,label = relationship.cardinalities[i] , arrowhead = 'none')
+            else:
+                dot.edge(key,entity ,label = relationship.cardinalities[i] , arrowhead = 'none')
     return dot

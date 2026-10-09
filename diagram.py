@@ -58,30 +58,35 @@ class Entity :
 class Relationship :
     def __init__(self , relationship ):
         self.relationship = relationship
-        self.entity1 = None
-        self.entity2 = None
+        self.entities = []
         self.name = None 
-        self.cardinality = None
+        self.cardinalities = []
         self.isIdentifying = False
         self.parse_relationship()
         
     def parse_relationship(self):
         self.parse_name()
-        self.parse_entity1()
-        self.parse_entity2()
+        self.parse_entities()
         self.parse_cardinality()
         self.parse_identifying()
     def parse_identifying(self):
         self.isIdentifying = self.relationship.get("isIdentifying" , False)
     def parse_name(self):
         self.name = self.relationship.get("name")
-    def parse_entity1 (self):
-        self.entity1 = self.relationship.get("entity1")
-    def parse_entity2 (self):
-        self.entity2 = self.relationship.get("entity2")
+    def parse_entities(self):
+        self.entities = self.relationship.get("entities",[])
+        if self.relationship.get("entity1"):
+            self.entities.append(self.relationship.get("entity1"))
+        if self.relationship.get("entity2"):
+            self.entities.append(self.relationship.get("entity2"))
+        if self.relationship.get("entity3"):
+            self.entities.append(self.relationship.get("entity3"))
     def parse_cardinality(self):
-        self.cardinality = self.relationship.get("cardinality")
-    
+        self.cardinalities = self.relationship.get("cardinalities",[])
+        if self.relationship.get("cardinality"):
+            cardinality_list = self.relationship.get("cardinality").split(":")
+            for card in cardinality_list :
+                self.cardinalities.append(card)
 
 class Diagram :
     def __init__ (self , diagram):
