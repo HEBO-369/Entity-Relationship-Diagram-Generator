@@ -29,7 +29,7 @@ def get_relationship_labels(relationship):
 
 def generate_er_diagram(data):
     diagram = Diagram(data)
-    dot = Digraph(comment='ER Diagram', format='png')
+    dot = Digraph(comment='ER Diagram')
     for entity in diagram.entities:
         dot.node(entity.name, entity.name, **set_entity_attributes(entity))
         for attribute in entity.attributes:
@@ -48,4 +48,4 @@ def generate_er_diagram(data):
         dot.node(f'{relationship.name}_{relationship.entity1}_{relationship.entity2}', relationship.name,**set_relationship_attributes(relationship))
         dot.edge(relationship.entity1, f'{relationship.name}_{relationship.entity1}_{relationship.entity2}',label = cardinality1 , arrowhead = 'none')
         dot.edge(f'{relationship.name}_{relationship.entity1}_{relationship.entity2}', relationship.entity2 , label = cardinality2 , arrowhead = 'none')
-    return dot.pipe(format = "png")
+    return dot
