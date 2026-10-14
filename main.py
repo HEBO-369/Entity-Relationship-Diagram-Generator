@@ -1,9 +1,8 @@
 from diagram import Diagram 
 from graphviz import Digraph
-diagram = Diagram({ "entities": [ { "name": "Employee", "attributes": [ { "name": "SSN", "isPrimaryKey": True }, { "name": "Name", "composite": ["FirstName", "LastName"] }, { "name": "Phone", "isMultiValued": True }, { "name": "Address", "composite": ["Street", "City", "State", "ZIP"] } ] }, { "name": "Department", "attributes": [ { "name": "DeptID", "isPrimaryKey": True }, { "name": "Name" }, { "name": "Location", "isMultiValued": True } ] } ], "relationships": [ { "entity1": "Employee", "entity2": "Department", "name": "Works_In", "cardinality": "N:1" } ] })
 
 def set_entity_attributes(entity):
-    entity_attributes = {'shape':'box' , 'style':'filled', 'color':'lightgrey' }
+    entity_attributes = {'shape':'box' , 'style':'filled', "fillcolor": "lightblue"}
     if entity.isWeak:
         entity_attributes['peripheries'] = '2'
     return entity_attributes
@@ -14,10 +13,12 @@ def set_attribute_attributes(attribute):
         attribute_attributes['peripheries'] = '2'
     if attribute.isDerived:
         attribute_attributes['style'] = 'dashed'
+    if attribute.isPrimaryKey:
+        attribute_attributes['fontname'] = 'Helvetica-Bold'
     return attribute_attributes
 
 def set_relationship_attributes(relationship):
-    relationship_attributes = {'shape':'diamond'}
+    relationship_attributes = {'shape':'diamond', "style":"filled", "fillcolor": "lightgreen"}
     if relationship.isIdentifying:
         relationship_attributes['peripheries'] = '2'
     return relationship_attributes
@@ -31,6 +32,20 @@ def generate_er_diagram(data):
         for attribute in entity.attributes:
             if attribute.isPrimaryKey:
                 dot.node(f'{entity.name}_{attribute.name}', f'<<U>{attribute.name}</U>>', **set_attribute_attributes(attribute))
+            elif attribute.isPartialKey:
+                name = attribute.name
+                dashes = "╌" * len(name)
+                label = f'''<
+                    <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0">
+                        <TR><TD>{name}</TD></TR>
+                        <TR><TD><FONT POINT-SIZE="12">{dashes}</FONT></TD></TR>
+                    </TABLE>
+                >'''
+                dot.node(
+                    f'{entity.name}_{name}',
+                    label,
+                    **set_attribute_attributes(attribute)
+                )
             else:
                 dot.node(f'{entity.name}_{attribute.name}', attribute.name, **set_attribute_attributes(attribute))
             if attribute.composite:

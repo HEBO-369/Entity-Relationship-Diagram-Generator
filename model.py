@@ -50,63 +50,101 @@ def get_json_from_prompt(user_input):
 
     EXAMPLE OUTPUT:
     {{
-    "entities": [
-        {{
-        "name": "Department",
-        "attributes": [
-            {{ "name": "DeptID", "isPrimaryKey": true }},
-            {{ "name": "Name" }}
+        "entities": [
+            {{
+                "name": "Employee",
+                "attributes": [
+                    {{ "name": "FullName", "composite": ["FirstName", "LastName"], "isPrimaryKey": true }},
+                    {{ "name": "Address", "composite": ["Street", "City", "State", "ZIP"] }},
+                    {{ "name": "Phone", "isMultiValued": true }},
+                    {{ "name": "BirthDate" }},
+                    {{ "name": "Age", "isDerived": true }},
+                    {{ "name": "Email" }},
+                    {{ "name": "Salary" }}
+                ]
+            }},
+            {{
+                "name": "Department",
+                "attributes": [
+                    {{ "name": "DeptID", "isPrimaryKey": true }},
+                    {{ "name": "DeptName" }},
+                    {{ "name": "Location", "isMultiValued": true }}
+                ]
+            }},
+            {{
+                "name": "Dependent",
+                "isWeak": true,
+                "attributes": [
+                    {{ "name": "DependentName", "isPartialKey": true }},
+                    {{ "name": "BirthDate" }},
+                    {{ "name": "Age", "isDerived": true }},
+                    {{ "name": "Relationship" }}
+                ]
+            }},
+            {{
+                "name": "Project",
+                "attributes": [
+                    {{ "name": "ProjectID", "isPrimaryKey": true }},
+                    {{ "name": "ProjectName" }},
+                    {{ "name": "Budget" }},
+                    {{ "name": "Duration" }}
+                ]
+            }},
+            {{
+                "name": "Manager",
+                "attributes": [
+                    {{ "name": "ManagerID", "isPrimaryKey": true }},
+                    {{ "name": "Name" }},
+                    {{ "name": "Experience" }}
+                ]
+            }}
+        ],
+        "relationships": [
+            {{
+                "name": "Works_In",
+                "entities": ["Employee", "Department"],
+                "cardinalities": ["N", "1"],
+                "attributes": [
+                    {{ "name": "StartDate" }},
+                    {{ "name": "JobTitle" }}
+                ]
+            }},
+            {{
+                "name": "Has_Dependent",
+                "entities": ["Employee", "Dependent"],
+                "cardinalities": ["1", "N"],
+                "isIdentifying": true,
+                "attributes": [
+                    {{ "name": "SupportAmount" }},
+                    {{ "name": "DependentAddress", "composite": ["Street", "City"] }}
+                ]
+            }},
+            {{
+                "name": "Works_On",
+                "entities": ["Employee", "Project"],
+                "cardinalities": ["N", "N"],
+                "attributes": [
+                    {{ "name": "Hours" }},
+                    {{ "name": "AssignmentDate" }}
+                ]
+            }},
+            {{
+                "name": "Controls",
+                "entities": ["Department", "Project", "Manager"],
+                "cardinalities": ["1", "N", "1"],
+                "attributes": [
+                    {{ "name": "ControlDate" }}
+                ]
+            }},
+            {{
+                "name": "Supervises",
+                "entities": ["Employee", "Employee"],
+                "cardinalities": ["1", "N"],
+                "attributes": [
+                    {{ "name": "SupervisionDate" }}
+                ]
+            }}
         ]
-        }},
-        {{
-        "name": "Employee",
-        "attributes": [
-            {{ "name": "SSN", "isPrimaryKey": true }},
-            {{ "name": "Name" }}
-        ]
-        }},
-        {{
-        "name": "Project",
-        "attributes": [
-            {{ "name": "ProjectID", "isPrimaryKey": true }},
-            {{ "name": "Title" }}
-        ]
-        }},
-        {{
-        "name": "CongressPerson",
-        "attributes": [
-            {{ "name": "CP_ID", "isPrimaryKey": true }},
-            {{ "name": "Name" }}
-        ]
-        }},
-        {{
-        "name": "Bill",
-        "attributes": [
-            {{ "name": "BillID", "isPrimaryKey": true }},
-            {{ "name": "Title" }}
-        ]
-        }}
-    ],
-    "relationships": [
-        {{
-        "name": "Works_In",
-        "entities": ["Employee", "Department"],
-        "cardinalities": ["N", "1"]
-        }},
-        {{
-        "name": "Assigned",
-        "entities": ["Employee", "Department", "Project"],
-        "cardinalities": ["M", "N", "P"]
-        }},
-        {{
-        "name": "Votes_On",
-        "entities": ["CongressPerson", "Bill"],
-        "cardinalities": ["N", "M"],
-        "attributes": [
-            {{ "name": "Vote" }}
-        ]
-        }}
-    ]
     }}
 
     NOW, PROCESS THE FOLLOWING USER INPUT:
