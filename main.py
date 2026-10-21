@@ -71,5 +71,66 @@ def generate_er_diagram(data):
                     dot.node(f'{key}_{attribute.name}_{sub_attribute}',sub_attribute,shape = 'ellipse')
                     dot.edge(f'{key}_{attribute.name}' , f'{key}_{attribute.name}_{sub_attribute}' , arrowhead = 'none')
             dot.edge(key, f'{key}_{attribute.name}', arrowhead = 'none')
+    return dot
+
+
+
+### PART 2 ###
+
+def generate_relational_model(tables):
+    dot = Digraph('Relational_Model', format='png')
+    dot.attr(rankdir='LR', nodesep='0.8', ranksep='1.5')
+    dot.attr('node', shape='plaintext')
+
+    for table in tables:
+        table_name = table["name"]
+        
+        html = f'''<
+        <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="6" BGCOLOR="#F8F9FA">
+            <TR><TD BGCOLOR="#007BFF"><FONT COLOR="white"><B>{table_name}</B></FONT></TD></TR>
+        '''
+        
+        for attr in table["attributes"]:
+            attr_name = attr["name"]
+            
+            if attr.get("is_pk") and attr.get("is_fk"):
+                display_name = f"<U>{attr_name}</U> (PK, FK)"
+            elif attr.get("is_pk"):
+                display_name = f"<U>{attr_name}</U> (PK)"
+            elif attr.get("is_fk"):
+                display_name = f"{attr_name} (FK)"
+            else:
+                display_name = attr_name
+                
+            port = f'PORT="{attr_name}"'
+            html += f'<TR><TD {port}>{display_name}</TD></TR>\n'
+            
+        html += '</TABLE>>'
+        dot.node(table_name, html)
+
+    for table in tables:
+        table_name = table["name"]
+        for attr in table["attributes"]:
+            if attr.get("is_fk") and attr.get("ref_table") and attr.get("ref_pk"):
+                fk_name = attr["name"]
+                target_table = attr["ref_table"]
+                target_pk = attr["ref_pk"]
+                
+                if table_name == target_table:
+                    dot.edge(
+                        f"{table_name}:{fk_name}:e", 
+                        f"{target_table}:{target_pk}:e",
+                        color="#DC3545", 
+                        penwidth="2.0",
+                        arrowhead="normal"
+                    )
+                else:
+                    dot.edge(
+                        f"{table_name}:{fk_name}:e", 
+                        f"{target_table}:{target_pk}:w",
+                        color="#DC3545", 
+                        penwidth="2.0",
+                        arrowhead="normal"
+                    )
 
     return dot
