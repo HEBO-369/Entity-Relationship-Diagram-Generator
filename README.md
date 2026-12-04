@@ -14,7 +14,7 @@ Describe your database in plain English, and get a professional ER diagram, the 
 
 Open the **Prompt Input** tab and just explain your system the way you would to a friend. Mention what things exist (students, courses, departments), what you know about each one, and how they connect.
 
-![Writing a description of a university database](images/01-prompt-input.png)
+![Writing a description of a university database](01-prompt-input.png)
 
 Hit **Generate ER Diagram** and the app thinks like a database designer for you.
 
@@ -30,13 +30,13 @@ The diagram appears right under your text. It speaks proper ER notation, so it i
 
 Pan and zoom to explore big diagrams, then download the result as a PNG.
 
-![The generated ER diagram for the university example](images/02-er-diagram.png)
+![The generated ER diagram for the university example](02-er-diagram.png)
 
 ## 3. Turn it into database tables
 
 Switch to the **Relational Model** tab and press **Generate Relational Schema**. The app converts your diagram into actual tables: primary keys, foreign keys, relationship tables, and separate tables for multi-valued attributes, with red arrows showing exactly how the tables connect.
 
-![The relational schema generated from the same diagram](images/04-relational-model.png)
+![The relational schema generated from the same diagram](04-relational-model.png)
 
 This is the same university example, now as a real database design you could build in any DBMS.
 
@@ -46,7 +46,7 @@ This is the same university example, now as a real database design you could bui
 
 If you prefer full control, skip the AI and paste your diagram definition directly in the **JSON Input** tab. A complete example is already filled in, so you can tweak it and see the result immediately.
 
-![Pasting a diagram as JSON](images/03-json-input.png)
+![Pasting a diagram as JSON](03-json-input.png)
 
 ### Play with the built-in query engine
 
@@ -54,7 +54,7 @@ The **Query Engine** tab is a mini database inside the app. Paste your tables as
 
 Here we join students with their enrollments and keep only the ones who got an A:
 
-![Running a query on sample data](images/05-query-engine.png)
+![Running a query on sample data](05-query-engine.png)
 
 ## Run it yourself
 
